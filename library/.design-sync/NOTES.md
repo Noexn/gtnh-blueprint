@@ -28,7 +28,8 @@
 - `dtsPropsFor` bodies are hand copies of the TS interfaces and go stale silently when props change.
 - `.design-sync/docs/*.md` duplicate parts of `library/README.md` (roof recipe, palette refs).
 - Previews use real catalog references (`minecraft:*`, `chisel:*`). A catalog regeneration (`npm run catalog`) that drops a block turns that cell magenta. `Structure/UnknownBlockWarning` is magenta on purpose (`stonebrik` typo).
-- The bundle is ~6.6 MB because the texture atlas and catalog are inlined as data.
+- The bundle is ~8.5 MB because the texture atlas, catalog and architecture shapes are inlined as data.
+- Publishing to the artifact (`artifact.json`, first sync 2026-12-13) means reading every file sent in full first: about 4.4M tokens for a full publish, almost all of it `components/bundle.js` (catalog and architecture data). A re-sync that leaves the bundle unchanged sends far less. The artifact's page rewrites `project/design-system.json` right after a publish if a tab of it is open, which makes the check report NOT_CLEAN; plan again (fresh listing + index) and it comes back with nothing to send.
 - `dtsPropsFor.ArchShape` spells out the 105-entry `ShapeKey` union by hand (generated from `src/components.tsx`); regenerate it when `scripts/build-architecture.mjs` changes the shape table.
 - `.design-sync/conventions.md` hard-codes the catalog size ("6,362 variants" as of 2026-12-13, after water/lava) and the list of components that must sit inside `<Structure>` (now incl. `ArchShape` and `Gradient`). Update both when the catalog is regenerated or a placement component is added. Doc paths in it use the artifact layout (`components/<Name>/README.md`, `components/index.d.ts`), not the bundle's `<Name>.prompt.md` / `<Name>.d.ts`.
 - `src/generated/architecture.json` comes from `node scripts/build-architecture.mjs` (reads ~/fun/ArchitectureCraft at tag 1.12.17, or the dev jar in the Gradle cache).
